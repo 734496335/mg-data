@@ -17,7 +17,7 @@ from typing import Any
 
 from Crypto.Cipher import AES
 
-DEFAULT_FILES = (Path("sources.enc.json"), Path("sources-green.enc.json"))
+DEFAULT_FILES = (Path("sources.enc.json"),)
 
 
 def pkcs7_pad(data: bytes, block_size: int = 16) -> bytes:
