@@ -127,16 +127,17 @@ def test_tampered_member_fails_before_any_rewrite(tmp_path: Path, monkeypatch: p
     assert (full.read_bytes(), green.read_bytes()) == before
 
 
-def test_production_workflow_refreshes_only_full_source_pack() -> None:
+def test_production_workflow_refreshes_both_source_packs() -> None:
     workflow = Path(".github/workflows/refresh-source-envelopes.yml").read_text(encoding="utf-8")
-    assert "--file sources.enc.json" in workflow
+    assert "cron: '17 */4 * * *'" in workflow
+    assert "--file sources.enc.json --file sources-green.enc.json --expiry-hours 72 --refresh-before-hours 48" in workflow
     assert "push:" in workflow
     assert "- '.github/workflows/refresh-source-envelopes.yml'" in workflow
     assert "- 'scripts/refresh_source_envelopes.py'" in workflow
     assert "- 'tests/test_refresh_source_envelopes.py'" in workflow
     assert "      - 'sources.enc.json'" not in workflow
-    assert "--expiry-hours 72 --refresh-before-hours 32" in workflow
-    assert "Refresh threshold: 32 hours remaining" in workflow
-    assert "git diff --check -- sources.enc.json" in workflow
-    assert "git add sources.enc.json" in workflow
-    assert "purge.jsdelivr.net/gh/734496335/mg-data@main/sources-green.enc.json" not in workflow
+    assert "Refresh threshold: 48 hours remaining" in workflow
+    assert "git diff --check -- sources.enc.json sources-green.enc.json" in workflow
+    assert "git add sources.enc.json sources-green.enc.json" in workflow
+    assert "purge.jsdelivr.net/gh/734496335/mg-data@main/sources.enc.json" in workflow
+    assert "purge.jsdelivr.net/gh/734496335/mg-data@main/sources-green.enc.json" in workflow
